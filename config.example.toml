@@ -1,0 +1,63 @@
+# 复制成 config.toml 后修改（config.toml 已在 .gitignore 里）。所有项都可以省略，省略时用默认值。
+
+[assistant]
+name = "小允子"            # 助理的名字，显示在工作台和邮件里
+user = ""                  # 工作台首页怎么称呼你
+timezone = ""              # 如 "Asia/Shanghai"、"America/New_York"；留空用系统时区
+work_hours = "8:30–18:00"  # 早报排时间表用
+claude = "claude"          # Claude Code 可执行文件，不在 PATH 里时写绝对路径
+
+[web]
+port = 8765
+# 除 localhost 外允许访问工作台的域名（反向代理或 tailscale serve 的域名）。不在列表里的 Host 一律 403。
+allowed_hosts = []
+# 工作台对外的地址，用来拼下载链接；留空时用 http://localhost:<port>
+urls = []
+
+# 网页终端 + 家目录文件管理器。开启后，能打开工作台的人就能以你的身份在这台机器上执行任何命令。
+# 只在本机或只有你自己设备的私有网络里开启。
+[terminal]
+enabled = false
+port = 8766
+
+# 早报 / 周回顾邮件
+[mail]
+to = ""
+from = ""                  # 留空时用 to
+host = ""                  # 如 "smtp.gmail.com"
+port = 587
+security = "starttls"      # starttls / ssl / none
+user = ""                  # 留空表示不登录
+password_file = ".secrets/smtp_password"
+
+# ---------- 以下均为可选集成，默认关闭 ----------
+
+# 日历和 Gmail：需要自己在 Claude Code 里配置一个名为 google 的 MCP 服务器
+[google]
+enabled = false
+email = ""
+
+# Canvas LMS 作业同步（只读）
+[canvas]
+enabled = false
+url = ""                   # 如 "https://canvas.example.edu"
+token_file = ".secrets/canvas_token"
+
+# Slurm 集群（经 SSH 只读查询）
+[hpc]
+enabled = false
+hosts = []                 # ~/.ssh/config 里的主机别名
+master_max_days = 0        # ssh 复用连接超过这么多天就主动断开；0 = 不管
+
+# 免登录公开分享（独立服务，只返回登记过的文件）
+[share]
+enabled = false
+port = 8791
+url = ""                   # 对外地址；留空时用 http://localhost:<port>
+
+# 终端主页显示 Tailscale / Dev Tunnel 流量
+[traffic]
+enabled = false
+
+[notion]
+database_url = ""          # /sync-notion 用；需要 Notion MCP

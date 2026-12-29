@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 scripts/check.py:*)",
+      "Bash(python3 scripts/config.py:*)",
+      "Bash(python3 scripts/dashboard.py:*)",
+      "Bash(python3 scripts/done.py)",
+      "Bash(python3 scripts/canvas.py:*)",
+      "Bash(python3 scripts/hpc.py:*)"
+    ],
+    "ask": [
+      "Bash(ssh:*)",
+      "Bash(scp:*)",
+      "Bash(rsync:*)",
+      "Bash(sftp:*)"
+    ],
+    "deny": [
+      "Read(./.secrets/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh" } ] }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [ { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 scripts/dashboard.py >/dev/null 2>&1 || true" } ]
+      }
+    ]
+  }
+}

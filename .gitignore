@@ -1,0 +1,9 @@
+config.toml
+.secrets/
+*.env
+*client_secret*.json
+.claude/settings.local.json
+dashboard.html
+logs/
+uploads/
+__pycache__/

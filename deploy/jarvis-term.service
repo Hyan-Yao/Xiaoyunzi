@@ -1,0 +1,12 @@
+[Unit]
+Description=Jarvis terminal session host (restarting this ends all web terminal sessions)
+
+[Service]
+WorkingDirectory=@ROOT@
+Environment=PATH=@PATH@
+ExecStart="@PYTHON@" scripts/term_server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

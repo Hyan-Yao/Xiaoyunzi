@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目展示</title>
+<style>
+:root {
+  --bg: #ffffff; --bg-soft: #f7f7f5; --bg-card: #ffffff; --bg-hover: rgba(55,53,47,.06);
+  --line: rgba(55,53,47,.12); --line-soft: rgba(55,53,47,.07);
+  --text: #37352f; --text-2: rgba(55,53,47,.65); --text-3: rgba(55,53,47,.45);
+  --shadow: 0 1px 2px rgba(15,15,15,.06), 0 0 0 1px rgba(15,15,15,.06);
+  --red-bg: #fbe4e4; --red: #c4423a; --yellow-bg: #fbf3db; --yellow: #a2770e;
+  --green-bg: #dbeddb; --green: #3b7b51; --blue-bg: #d3e5ef; --blue: #2c6c97;
+  --gray-bg: #ebeced; --gray: #6b6a66; --accent: #2383e2;
+  --grid: rgba(55,53,47,.1);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #191919; --bg-soft: #202020; --bg-card: #252525; --bg-hover: rgba(255,255,255,.055);
+    --line: rgba(255,255,255,.1); --line-soft: rgba(255,255,255,.06);
+    --text: rgba(255,255,255,.88); --text-2: rgba(255,255,255,.6); --text-3: rgba(255,255,255,.4);
+    --shadow: 0 0 0 1px rgba(255,255,255,.07);
+    --red-bg: #522e2a; --red: #ff8f87; --yellow-bg: #564328; --yellow: #f2cc7a;
+    --green-bg: #2b4632; --green: #7fd19b; --blue-bg: #28456c; --blue: #8cc2f5;
+    --gray-bg: #373737; --gray: #b4b4b0; --grid: rgba(255,255,255,.1);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #191919; --bg-soft: #202020; --bg-card: #252525; --bg-hover: rgba(255,255,255,.055);
+  --line: rgba(255,255,255,.1); --line-soft: rgba(255,255,255,.06);
+  --text: rgba(255,255,255,.88); --text-2: rgba(255,255,255,.6); --text-3: rgba(255,255,255,.4);
+  --shadow: 0 0 0 1px rgba(255,255,255,.07);
+  --red-bg: #522e2a; --red: #ff8f87; --yellow-bg: #564328; --yellow: #f2cc7a;
+  --green-bg: #2b4632; --green: #7fd19b; --blue-bg: #28456c; --blue: #8cc2f5;
+  --gray-bg: #373737; --gray: #b4b4b0; --grid: rgba(255,255,255,.1);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text);
+  font: 14px/1.55 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line-soft);
+  display: flex; align-items: center; gap: 8px; padding: 8px 16px; min-height: 45px; }
+.top .grow { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; color: var(--text-2);
+  text-decoration: none; border: 0; background: none; font: inherit; cursor: pointer; }
+.btn:hover { background: var(--bg-hover); color: var(--text); }
+.page { max-width: 1200px; margin: 0 auto; padding: 24px 40px 80px; }
+h1 { font-size: 32px; font-weight: 700; margin: 4px 0 8px; letter-spacing: -.01em; }
+h2 { font-size: 18px; font-weight: 600; margin: 28px 0 12px; }
+h3 { font-size: 15px; font-weight: 600; margin: 18px 0 8px; }
+.props { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--text-2); margin-bottom: 14px; align-items: center; }
+.tag { display: inline-flex; align-items: center; padding: 0 6px; border-radius: 4px; font-size: 12px; line-height: 20px; white-space: nowrap; }
+.t-red { background: var(--red-bg); color: var(--red); } .t-yellow { background: var(--yellow-bg); color: var(--yellow); }
+.t-green { background: var(--green-bg); color: var(--green); } .t-blue { background: var(--blue-bg); color: var(--blue); }
+.t-gray { background: var(--gray-bg); color: var(--gray); }
+.muted { color: var(--text-3); }
+.goal { font-size: 15px; color: var(--text-2); max-width: 860px; }
+.callout { display: flex; gap: 10px; padding: 12px 14px; border-radius: 6px; margin: 10px 0; }
+.callout.red { background: var(--red-bg); } .callout.yellow { background: var(--yellow-bg); }
+.callout ul { margin: 0; padding-left: 18px; }
+.grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 32px; }
+.card { background: var(--bg-card); box-shadow: var(--shadow); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+.card-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.card-h .t { font-size: 16px; font-weight: 600; }
+.card-h .d { color: var(--text-3); font-size: 13px; }
+.summary { color: var(--text-2); margin: 8px 0 4px; }
+.bar { height: 6px; background: var(--bg-soft); border-radius: 3px; overflow: hidden; margin: 10px 0 4px; box-shadow: inset 0 0 0 1px var(--line-soft); }
+.bar > div { height: 100%; background: var(--s1); border-radius: 3px; }
+.meta { font-size: 12px; color: var(--text-3); }
+.cells { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0; }
+.cell { width: 14px; height: 14px; border-radius: 3px; background: var(--gray-bg); }
+.cell.done { background: var(--s3); } .cell.running { background: var(--s1); } .cell.failed { background: var(--red); }
+.chart { margin: 14px 0 6px; }
+.chart-t { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+.embed-img { display: block; max-width: 100%; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); background: #fff; }
+.stages { margin: 10px 0 4px; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 8px; align-items: center; margin-bottom: 6px; font-size: 13px; }
+.stage .bar { grid-column: 1 / -1; margin: 2px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 6px; }
+.stat { background: var(--bg-soft); border-radius: 8px; padding: 10px 12px; }
+.stat .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat .k { font-size: 12px; color: var(--text-3); }
+.tl { list-style: none; margin: 10px 0 0; padding: 0; }
+.tl li { display: grid; grid-template-columns: 88px 14px 1fr auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; }
+.tl .dt { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.tl .dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+.tl .done .dot, .tl li.done .dot { background: var(--s3); box-shadow: none; }
+.tl li.done .tx { color: var(--text-3); text-decoration: line-through; }
+.tl li.next { font-weight: 600; } .tl li.next .dot { background: var(--s1); box-shadow: none; }
+.tl li.late .dot { background: var(--red); box-shadow: none; }
+.embed { display: block; width: 100%; height: 80vh; min-height: 480px; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); background: var(--bg-soft); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-2); margin: 6px 0; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+svg text { fill: var(--text-2); font-size: 11px; }
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--bg-card); box-shadow: 0 6px 24px rgba(0,0,0,.18), 0 0 0 1px var(--line);
+  border-radius: 6px; padding: 6px 9px; font-size: 12px; display: none; max-width: 260px; }
+.tbl-wrap { overflow-x: auto; margin: 8px 0 4px; }
+table { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { color: var(--text-3); font-weight: 500; }
+.cap { font-size: 12px; color: var(--text-3); }
+ul.plain { margin: 6px 0; padding-left: 18px; }
+ul.plain li { margin: 3px 0; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.links a { font-size: 12.5px; padding: 3px 9px; border-radius: 6px; background: var(--bg-soft); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; }
+.links a:hover { background: var(--bg-hover); }
+.chk { display: flex; gap: 8px; padding: 3px 0; }
+.chk .b { flex: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+.chk.done .b { background: var(--accent); box-shadow: none; }
+.chk.done span:last-child { color: var(--text-3); text-decoration: line-through; }
+ul.log { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
+ul.log li { padding: 3px 0 3px 12px; color: var(--text-2); font-size: 13px; }
+.empty { color: var(--text-3); font-size: 13px; }
+details summary { cursor: pointer; color: var(--text-2); font-size: 13px; margin-top: 8px; }
+@media (max-width: 900px) {
+  .page { padding: 16px 16px 60px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  h1 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="btn" href="/">← 工作台</a>
+  <div class="grow"></div>
+  <span class="meta" id="gen"></span>
+  <button class="btn" onclick="softRefresh(true)">↻ 刷新</button>
+</div>
+<div class="page" id="app"></div>
+<div class="tip" id="tip"></div>
+<script>
+let DATA = /*__DATA__*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+let P = DATA.project, S = DATA.summary;
+const fileUrl = path => `/p/${encodeURIComponent(P.id)}/files/${path.split("/").map(encodeURIComponent).join("/")}`;
+const STATUS = { active: ["进行中", "t-blue"], waiting: ["等待中", "t-yellow"], paused: ["暂停", "t-gray"], done: ["完成", "t-green"],
+  running: ["运行中", "t-blue"], planned: ["计划中", "t-gray"], failed: ["失败", "t-red"], stopped: ["已中断", "t-red"],
+  pending: ["等待", "t-gray"] };
+const tag = s => { const [l, c] = STATUS[s] || [s || "—", "t-gray"]; return `<span class="tag ${c}">${esc(l)}</span>`; };
+const SERIES = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
+
+
+function chk(t) {
+  return `<div class="chk ${t.done ? "done" : ""}"><span class="b"></span><span>${linkify(t.text)}</span></div>`;
+}
+
+function barChart(c, idx) {
+  const W = 640, H = 220, L = 34, R = 8, T = 10, B = 26;
+  const g = c.groups.length, n = c.series.length;
+  const ymax = c.ymax || Math.max(...c.series.flatMap(s => s.values.filter(v => v != null)), 1);
+  const gw = (W - L - R) / g, bw = Math.min(26, (gw - 24) / n), gap = 2;
+  const y = v => T + (H - T - B) * (1 - v / ymax);
+  let s = "";
+  for (let k = 0; k <= 4; k++) {
+    const v = ymax * k / 4, yy = y(v);
+    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/>`;
+    s += `<text x="${L - 6}" y="${yy + 3.5}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  }
+  c.groups.forEach((gr, gi) => {
+    const x0 = L + gi * gw + (gw - n * bw - (n - 1) * gap) / 2;
+    s += `<text x="${L + gi * gw + gw / 2}" y="${H - 8}" text-anchor="middle">${esc(gr)}</text>`;
+    c.series.forEach((se, si) => {
+      const v = se.values[gi], x = x0 + si * (bw + gap);
+      const runs = (se.runs && se.runs[gi]) || [];
+      const tipTxt = `<b>${esc(se.name)}</b> · ${esc(gr)}<br>均值 ${v == null ? "–" : v.toFixed(2)}` +
+        (runs.length ? `<br><span class="muted">各 run：${runs.map(r => r == null ? "–" : r.toFixed(2)).join(", ")}</span>` : "");
+      if (v != null) {
+        const top = y(v), h = Math.max(y(0) - top, 0), r = Math.min(4, h, bw / 2);
+        s += `<path d="M${x},${y(0)} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${y(0)} Z" fill="${SERIES[si % 4]}"/>`;
+      }
+      runs.forEach(rv => { if (rv != null) s += `<circle cx="${x + bw / 2}" cy="${y(rv)}" r="2.6" fill="var(--bg-card)" stroke="var(--text)" stroke-width="1.2" opacity=".8"/>`; });
+      s += `<rect x="${x - 1}" y="${T}" width="${bw + 2}" height="${H - T - B}" fill="transparent" data-tip="${esc(tipTxt)}"/>`;
+    });
+  });
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--text-3)" stroke-width="1"/>`;
+  return `<div class="chart"><div class="chart-t">${esc(c.title)}</div>
+    <div class="legend">${c.series.map((se, si) => `<span><i style="background:${SERIES[si % 4]}"></i>${esc(se.name)}</span>`).join("")}</div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(c.title)}">${s}</svg>
+    ${c.caption ? `<div class="cap">${esc(c.caption)}</div>` : ""}</div>`;
+}
+
+function table(t) {
+  return `<h3>${esc(t.title)}</h3>${t.caption ? `<div class="cap">${esc(t.caption)}</div>` : ""}
+    <div class="tbl-wrap"><table><thead><tr>${t.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function experiment(e) {
+  const pr = e.progress, pct = pr && pr.total ? Math.round(100 * pr.done / pr.total) : null;
+  const running = e.status === "running" || (pct != null && pct < 100);
+  const u = e.usage;
+  return `<div class="card">
+    <div class="card-h"><span class="t">${esc(e.title || e.id)}</span>${tag(e.status)}<span class="d">${esc(e.dates || "")}</span></div>
+    ${e.summary ? `<div class="summary">${esc(e.summary)}</div>` : ""}
+    ${pr && pr.total ? `<div class="bar"><div style="width:${pct}%"></div></div>
+      <div class="meta">模拟进度 ${pr.done}/${pr.total} 步（${pct}%）${running ? "" : " · 已完成"}</div>
+      ${running ? `<div class="cells">${pr.cells.map(c => `<span class="cell ${esc(c.status)}" title="${esc(c.arm)} r${c.run}：${esc(c.status)}${c.total ? ` ${c.done}/${c.total}` : ""}"></span>`).join("")}</div>` : ""}` : ""}
+    ${(e.stages || []).length ? `<div class="stages">${e.stages.map(st => {
+        const p = st.total ? Math.round(100 * st.done / st.total) : st.status === "done" ? 100 : 0;
+        return `<div class="stage"><span class="sn">${esc(st.name)}</span>${tag(st.status)}
+          <span class="meta">${st.total ? `${st.done}/${st.total}（${p}%）` : ""}</span>
+          <div class="bar"><div style="width:${p}%"></div></div></div>`; }).join("")}</div>` : ""}
+    ${u && u.llm_calls ? `<div class="meta">${u.llm_calls.toLocaleString()} 次 LLM 调用 · ${(u.tokens / 1e6).toFixed(1)}M tokens · ${u.process_hours} 进程小时 · runs ${e.runs.join(", ")}</div>` : ""}
+    ${(e.embeds || []).map(m => `<div class="chart"><div class="chart-t">${esc(m.label)}
+      <a class="btn" style="font-weight:400;font-size:12px" href="${fileUrl(m.path)}" target="_blank" rel="noopener">新标签打开 ↗</a></div>
+      ${/\.(png|jpe?g|svg)$/i.test(m.path) ? `<img class="embed-img" src="${fileUrl(m.path)}" alt="${esc(m.label)}" loading="lazy">`
+        : `<iframe class="embed" src="${fileUrl(m.path)}" title="${esc(m.label)}" loading="lazy"></iframe>`}</div>`).join("")}
+    ${(e.charts || []).map(barChart).join("")}
+    ${(e.findings || []).length ? `<h3>发现</h3><ul class="plain">${e.findings.map(f => `<li>${linkify(f)}</li>`).join("")}</ul>` : ""}
+    ${(e.issues || []).length ? `<div class="callout yellow"><div>⚠️</div><ul>${e.issues.map(f => `<li>${linkify(f)}</li>`).join("")}</ul></div>` : ""}
+    ${(e.tables || []).length ? `<details ${e.charts && e.charts.length ? "" : "open"}><summary>数据表（${e.tables.length}）</summary>${e.tables.map(table).join("")}</details>` : ""}
+    ${(e.links || []).length ? `<div class="links">${e.links.map(l => `<a href="${l.url ? esc(l.url) : fileUrl(l.path)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div>` : ""}
+  </div>`;
+}
+
+const daysTo = d => Math.round((new Date(d + "T00:00:00") - new Date(DATA.today + "T00:00:00")) / 864e5);
+const rel = n => n === 0 ? "今天" : n > 0 ? `${n} 天后` : `${-n} 天前`;
+
+function overview() {
+  const acts = P.actions, done = acts.filter(a => a.done).length;
+  const ms = P.milestones.filter(m => m.date).sort((a, b) => a.date.localeCompare(b.date));
+  const next = ms.find(m => !m.done);
+  const logAge = P.last_log ? daysTo(P.last_log) : null;
+  const pct = acts.length ? Math.round(100 * done / acts.length) : 0;
+  const stat = (v, k, cls = "") => `<div class="stat"><div class="v ${cls}">${v}</div><div class="k">${k}</div></div>`;
+  return `<div class="card">
+    <div class="stats">
+      ${stat(acts.length ? `${done}/${acts.length}` : "—", "下一步行动完成")}
+      ${stat(next ? rel(daysTo(next.date)) : "—", next ? `下一个里程碑 · ${esc(next.date)}` : "无待完成里程碑")}
+      ${stat(P.deadline ? rel(daysTo(P.deadline)) : "—", P.deadline ? `截止 · ${esc(P.deadline)}` : "无截止日期")}
+      ${stat(logAge == null ? "—" : rel(logAge), "最近一次日志")}
+    </div>
+    ${acts.length ? `<div class="bar"><div style="width:${pct}%"></div></div><div class="meta">行动完成 ${pct}%</div>` : ""}
+    ${ms.length ? `<h3>里程碑时间线</h3><ul class="tl">${ms.map(m => {
+        const n = daysTo(m.date), cls = m.done ? "done" : m === next ? "next" : n < 0 ? "late" : "";
+        return `<li class="${cls}"><span class="dt">${esc(m.date)}</span><span class="dot"></span><span class="tx">${linkify(m.text.replace(m.date, "").trim())}</span>
+          <span class="meta">${m.done ? "✓" : rel(n)}</span></li>`; }).join("")}</ul>` : ""}
+  </div>`;
+}
+
+function render() {
+  document.title = `${P.name} · 项目展示`;
+  $("#gen").textContent = `生成于 ${DATA.generated}`;
+  const ws = DATA.warnings;
+  const exps = S ? S.experiments || [] : [];
+  const results = S ? `<div class="meta" style="margin-bottom:10px">结果摘要生成于 ${esc(S.generated)} · <code>${esc(DATA.results_dir)}</code></div>${exps.map(experiment).join("")}`
+    : DATA.summary_error ? `<div class="callout yellow"><div>⚠️</div><div>${esc(DATA.summary_error)}</div></div>`
+    : "";
+  $("#app").innerHTML = `
+    <div class="props">${tag(P.status)}${P.priority ? `<span class="tag t-gray">${esc(P.priority)}</span>` : ""}
+      ${P.deadline ? `<span>📅 ${esc(P.deadline)}</span>` : ""}${P.venue ? `<span>🏷 ${esc(P.venue)}</span>` : ""}
+      ${P.weekly.length ? `<span>↻ ${P.weekly.map(w => esc(w.weekday + " " + w.what)).join("；")}</span>` : ""}
+      ${P.lead ? `<span>👤 ${esc(P.lead)}</span>` : ""}
+      ${P.notion_url ? `<a class="btn" href="${esc(P.notion_url)}" target="_blank" rel="noopener">Notion ↗</a>` : ""}</div>
+    <h1>${esc(P.name)}</h1>
+    ${P.goal ? `<div class="goal">${linkify(P.goal)}</div>` : ""}
+    ${ws.length ? `<div class="callout ${ws.some(w => w.level === "red") ? "red" : "yellow"}"><div>⚠️</div><ul>${ws.map(w => `<li>${esc(w.text.slice(P.name.length + 1))}</li>`).join("")}</ul></div>` : ""}
+    <div class="grid">
+      <div><h2>📈 概览</h2>${overview()}${results ? `<h2>🧪 实验与结果</h2>${results}` : ""}</div>
+      <div>
+        <h2>→ 下一步行动</h2>${P.actions.map(chk).join("") || '<div class="empty">暂无</div>'}
+        <h2>◆ 里程碑</h2>${P.milestones.map(chk).join("") || '<div class="empty">暂无</div>'}
+        ${P.waiting.length ? `<h2>⏳ 等待他人</h2>${P.waiting.map(w => `<div class="chk"><span>•</span><span>${linkify(w)}</span></div>`).join("")}` : ""}
+        <h2>🗒 日志</h2><ul class="log">${[...P.logs].reverse().map(l => `<li>${linkify(l)}</li>`).join("") || '<li class="empty">暂无</li>'}</ul>
+      </div>
+    </div>`;
+  clearTimeout(render.timer);
+  if (exps.some(e => e.status === "running")) {
+    $("#gen").textContent += " · 有实验在运行，2 分钟后自动刷新";
+    render.timer = setTimeout(softRefresh, 120000);
+  }
+}
+render();
+
+// 原地刷新：只取最新数据重画 #app，不整页重载，悬浮终端和滚动位置都保留；数据没变就不动（嵌入的 iframe 不会重载）
+const sameData = (a, b) => JSON.stringify({ ...a, generated: 0 }) === JSON.stringify({ ...b, generated: 0 });
+async function softRefresh(manual) {
+  try {
+    const r = await fetch(`${location.pathname}?json=1`, { cache: "no-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    const changed = !sameData(d, DATA);
+    DATA = d; P = d.project; S = d.summary;
+    if (changed || manual) return render();
+    clearTimeout(render.timer);
+    if ((S && S.experiments || []).some(e => e.status === "running")) render.timer = setTimeout(softRefresh, 120000);
+  } catch (e) {
+    if (manual) location.reload();
+    else render.timer = setTimeout(softRefresh, 120000);
+  }
+}
+
+const tip = $("#tip");
+document.addEventListener("mousemove", ev => {
+  const t = ev.target.closest && ev.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.innerHTML = t.getAttribute("data-tip");
+  tip.style.display = "block";
+  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + "px"; tip.style.top = (ev.clientY + 14) + "px";
+});
+</script>
+</body>
+</html>

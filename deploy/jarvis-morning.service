@@ -1,0 +1,9 @@
+[Unit]
+Description=Jarvis morning brief email
+
+[Service]
+Type=oneshot
+WorkingDirectory=@ROOT@
+Environment=PATH=@PATH@
+ExecStart="@PYTHON@" scripts/morning.py
+TimeoutStartSec=20min

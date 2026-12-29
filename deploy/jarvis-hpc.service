@@ -1,0 +1,9 @@
+[Unit]
+Description=Jarvis HPC snapshot
+
+[Service]
+Type=oneshot
+WorkingDirectory=@ROOT@
+Environment=PATH=@PATH@
+ExecStart="@PYTHON@" scripts/hpc.py --brief
+TimeoutStartSec=3min

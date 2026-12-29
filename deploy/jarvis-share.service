@@ -1,0 +1,11 @@
+[Unit]
+Description=Jarvis public share server (read-only, registered files only)
+
+[Service]
+WorkingDirectory=@ROOT@
+ExecStart="@PYTHON@" scripts/share.py serve
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

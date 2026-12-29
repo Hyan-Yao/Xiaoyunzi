@@ -1,0 +1,9 @@
+[Unit]
+Description=Jarvis morning brief, weekdays 07:00
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 07:00:00@TZ@
+Persistent=true
+
+[Install]
+WantedBy=timers.target
