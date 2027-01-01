@@ -92,7 +92,7 @@ def build_data():
         "today_plan": today_plan(today),
         "root": str(ROOT),
         "app": {"name": CFG["assistant"]["name"], "user": CFG["assistant"]["user"],
-                "hpc": HPC_ON, "share": CFG["share"]["enabled"], "terminal": CFG["terminal"]["enabled"]},
+                "hpc": HPC_ON, "share": CFG["share"]["enabled"], "terminal": CFG["terminal"]["enabled"], "trace": CFG["trace"]["enabled"]},
     }
 
 

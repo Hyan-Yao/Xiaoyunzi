@@ -27,6 +27,12 @@
         "matcher": "Edit|Write|Bash",
         "hooks": [ { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 scripts/dashboard.py >/dev/null 2>&1 || true" } ]
       }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/scripts/snapshot.py start >/dev/null 2>&1 || true", "timeout": 5 } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/scripts/snapshot.py stop >/dev/null 2>&1 || true", "timeout": 5 } ] }
     ]
   }
 }

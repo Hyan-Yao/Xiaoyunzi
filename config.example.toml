@@ -20,6 +20,12 @@ urls = []
 enabled = false
 port = 8766
 
+# 轨迹页：查看每条指令让 Claude 读了什么、改了什么、有没有违反 CLAUDE.md。
+# 开启后，能打开工作台的人可以看到本机所有 Claude Code 会话的内容（包括命令输出）。
+[trace]
+enabled = false
+roots = []                 # 核对文件变化时扫描的目录，如 ["~/code"]；留空时只扫本仓库
+
 # 早报 / 周回顾邮件
 [mail]
 to = ""

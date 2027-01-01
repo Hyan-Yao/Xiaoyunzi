@@ -14,6 +14,7 @@
 - **网页工作台**：看板、表格、时间线、项目展示页。网页上的每次编辑都会自动 `git commit`，可以回滚。
 - **早报和周回顾邮件**：定时用只读权限运行 Claude，整理后发到你的邮箱。
 - **网页终端和文件管理器**（默认关闭）：在浏览器里用 Claude Code 和 Shell，关掉网页后会话继续运行。
+- **轨迹**（默认关闭）：每条指令让 Claude 读了什么、改了什么、有没有违反 `CLAUDE.md` 里的规则，并和磁盘上的实际变化核对。只读，不调用模型。
 - **可选集成**（默认关闭）：Google 日历和 Gmail、Notion、Canvas 作业、Slurm 集群、免登录分享链接。
 
 ## 安装
@@ -44,6 +45,7 @@ python3 scripts/serve.py     # 打开 http://localhost:8765
 | 日历和 Gmail | 在 Claude Code 里配置名为 `google` 的 MCP 服务器，再设 `[google] enabled = true`。早报按 `mcp__google__get_events`、`mcp__google__search_gmail_messages` 等工具名放行，工具名不同时改 `scripts/morning.py` |
 | Canvas 作业 | 填 `[canvas]` 的学校地址，令牌写进 `.secrets/canvas_token`。课程代码需要带 `2026Fall` 这样的学期前缀 |
 | Slurm 集群 | 在 `[hpc] hosts` 里填 SSH 别名 |
+| 轨迹页 | 设 `[trace] enabled = true`，打开 `/trace`；规则在 `scripts/trace_rules.toml` |
 | 开机常驻和定时邮件 | `./install.sh --systemd` |
 
 ## 安全
@@ -52,6 +54,7 @@ python3 scripts/serve.py     # 打开 http://localhost:8765
 
 - 不要把工作台端口直接暴露到公网。远程访问请用只有你自己设备的私有网络（如 Tailscale），再把域名加进 `[web] allowed_hosts`。
 - 开启 `[terminal]` 后，能打开工作台的人就能以你的身份在这台机器上执行任何命令，也能读写你的家目录。
+- 开启 `[trace]` 后，能打开工作台的人可以看到本机**所有** Claude Code 会话的内容，包括命令输出，不只是这个项目的。
 - `results:` 目录里的 HTML 与工作台同源运行，只放自己信任的文件。
 - 网页终端和编辑器从 jsDelivr、cdnjs 加载 xterm.js 和 CodeMirror。
 - 使用 Claude 功能时，项目内容会发送给 Anthropic；启用邮件集成后，早报读到的邮件内容也会。

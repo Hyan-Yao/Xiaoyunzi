@@ -105,7 +105,7 @@ class Defaults(Smoke):
         self.assertEqual(self.http("/", Host="evil.example")[0], 403)
         self.assertEqual(self.http("/api/data", Host="evil.example", X_Jarvis="1")[0], 403)
         self.assertEqual(self.http("/api/inbox", {"text": "x"})[0], 403)
-        for path in ("/api/term", "/api/fs/list", "/api/fs/raw?path=.bashrc", "/api/cc-usage"):
+        for path in ("/api/term", "/api/fs/list", "/api/fs/raw?path=.bashrc", "/api/cc-usage", "/trace", "/api/trace/list"):
             self.assertEqual(self.http(path, X_Jarvis="1")[0], 404, path)
         self.assertEqual(self.http("/api/fs/write", {"path": "x", "content": "x"}, X_Jarvis="1")[0], 404)
         self.assertEqual(self.http("/api/share/add", {"path": "x"}, X_Jarvis="1")[0], 404)
@@ -150,6 +150,50 @@ class AllOn(Smoke):
         self.assertTrue((self.tmp / "units/jarvis-term.service").exists())
         r = subprocess.run(["./install.sh", "--systemd"], cwd=self.root, env=self.env, capture_output=True)
         self.assertEqual(r.returncode, 1, "不带 --force 不应覆盖已有单元")
+
+
+class Trace(Smoke):
+    config = "[trace]\nenabled = true\n"
+    sid = "00000000-0000-4000-8000-000000000001"
+
+    def hook(self, what):
+        r = subprocess.run([sys.executable, "scripts/snapshot.py", what], cwd=self.root, env=self.env, input=json.dumps({"session_id": self.sid}),
+                           capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+    def test_rules_match_claude_md(self):
+        self.run_ok(sys.executable, "scripts/trace.py", "--check-rules")
+
+    def test_session(self):
+        self.run_ok(sys.executable, "scripts/snapshot.py", "scan")
+        note, other = self.root / "note.md", self.root / "other.md"
+        self.hook("start")
+        ts = lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        rows = [{"type": "user", "uuid": "u1", "timestamp": ts(), "cwd": str(self.root), "message": {"content": "先不要动手，看看 note.md"}},
+                {"type": "assistant", "uuid": "a1", "timestamp": ts(), "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Write", "input": {"file_path": str(note)}},
+                                                                                            {"type": "tool_use", "id": "t2", "name": "Bash", "input": {"command": "git push"}}]}},
+                {"type": "user", "uuid": "u2", "timestamp": ts(), "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]},
+                 "toolUseResult": {"type": "create", "filePath": str(note), "content": "hello", "structuredPatch": []}}]
+        note.write_text("hello")
+        other.write_text("x")
+        self.hook("stop")
+        log = self.tmp / ".claude/projects/demo" / f"{self.sid}.jsonl"
+        log.parent.mkdir(parents=True)
+        log.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        self.serve()
+        self.assertEqual(self.http("/trace")[0], 200)
+        self.assertEqual(self.http("/api/trace/list")[0], 403)
+        self.assertEqual(self.http("/api/trace/session?id=../x", X_Jarvis="1")[0], 400)
+        self.assertEqual(json.loads(self.http("/api/trace/list", X_Jarvis="1")[1])["rows"][0]["bad"], 1)
+        for _ in range(100):
+            turn = json.loads(self.http(f"/api/trace/session?id={self.sid}", X_Jarvis="1")[1])["turns"][0]
+            if (turn["snap"] or {}).get("st") == "ok":
+                break
+            time.sleep(0.05)
+        self.assertEqual(turn["steps"][0]["files"][0]["a"], 1)
+        self.assertEqual([c["st"] for c in turn["checks"] if c["rule"] == "hold"], ["bad"])
+        self.assertEqual([Path(x["p"]).name for x in turn["snap"]["miss"]], ["other.md"])
+        self.assertIn("+hello", json.loads(self.http(f"/api/trace/step?id={self.sid}&step=t1", X_Jarvis="1")[1])["files"][0]["diff"])
 
 
 if __name__ == "__main__":

@@ -31,6 +31,7 @@ DEFAULTS = {
     "hpc": {"enabled": False, "hosts": [], "master_max_days": 0},
     "share": {"enabled": False, "port": 8791, "url": ""},
     "traffic": {"enabled": False},
+    "trace": {"enabled": False, "roots": []},
     "notion": {"database_url": ""},
 }
 

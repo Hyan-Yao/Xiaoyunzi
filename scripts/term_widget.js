@@ -24,6 +24,7 @@ document.body.insertAdjacentHTML("beforeend", `
     <input type="file" id="termFile" multiple hidden><input type="file" id="termDir" webkitdirectory multiple hidden>
     <button id="termRestart" title="重启当前标签（Claude Code / Shell）">↻</button>
     <button id="termMax" title="最大化 / 还原">⤢</button>
+    <button id="termTraceBtn" title="轨迹（展开 / 收起右侧栏）" aria-label="轨迹" aria-pressed="false"${CFG.trace ? "" : " hidden"}>👣</button>
     <button id="termMore" title="更多">⋯</button>
     <button id="termClose" title="收起（会话在后台继续）">✕</button></div>
   <div class="term-menu" id="termMenu"><button data-act="termShell">$_ 新开 Shell</button><button data-act="termUpBtn">📎 上传文件</button><button data-act="termDirBtn">📁 上传文件夹</button><button data-act="termPaste">📋 粘贴</button><button data-act="termRestart">↻ 重启当前标签</button></div><button id="termPaste" style="display:none"></button>
@@ -49,6 +50,7 @@ document.body.insertAdjacentHTML("beforeend", `
       <button data-home="shell"><b>$_</b>新建终端</button>
       <button data-home="upload"><b>📎</b>上传文件</button>
       <button data-home="files"><b>🗂</b>文件</button>
+      ${CFG.trace ? `<button data-home="trace"><b>👣</b>轨迹</button>` : ""}
     </div>
     <div class="th-title">Claude 用量 <time id="termUsageAt"></time></div>
     <div class="th-usage" id="termUsage"><div class="th-empty">读取中…</div></div>
@@ -60,7 +62,12 @@ document.body.insertAdjacentHTML("beforeend", `
     <button class="th-more" id="termHistMore">显示更多</button>
   </div>
   <div class="term-drop">松手上传到 uploads/（文件或文件夹），路径会填进当前对话</div>
-  </div></div>
+  </div>
+  <div class="tr-rz" id="trRz" title="拖动调整宽度"></div>
+  <aside class="term-trace" id="termTrace" aria-label="轨迹">
+    <div class="tr-bar"><b>👣 轨迹</b><a id="trFull" href="/trace" target="_blank" rel="noopener">打开完整页 ↗</a><button id="trHide" title="收起" aria-label="收起轨迹">»</button></div>
+    <div class="tr-body" id="trBody"></div>
+  </aside></div>
   <div class="term-rz l" data-rz="l"></div><div class="term-rz r" data-rz="r"></div><div class="term-rz t" data-rz="t"></div><div class="term-rz b" data-rz="b"></div><div class="term-rz tl" data-rz="tl"></div><div class="term-rz tr" data-rz="tr"></div><div class="term-rz bl" data-rz="bl"></div><div class="term-rz br" data-rz="br"></div>
 </section>
 `);
@@ -313,6 +320,7 @@ function saveOrder(sids) {
   try { localStorage.setItem(ORDER_KEY, JSON.stringify(sids)); } catch (e) {}
 }
 function renderTabs() {
+  if (TR.last !== T.sid + T.home + !!T.ed) { TR.last = T.sid + T.home + !!T.ed; setTimeout(trSync, 0); }
   const cur = T.ed ? edRow(T.ed) : T.home ? HOME_ROW : T.list.find(s => s.sid === T.sid), rows = ordered(), box = $("#termRows");
   $("#termReopen").style.display = T.homeOff ? "" : "none";
   $("#termSwName").textContent = cur ? label(cur) : "…";
@@ -848,6 +856,7 @@ $("#termHome").addEventListener("click", e => {
   const act = b.dataset.home;
   if (act === "upload") $("#termUpBtn").click();
   else if (act === "files") setTree(true);
+  else if (act === "trace") window.open("/trace", "_blank", "noopener");
   else newTermTab(act);
 });
 $("#termHistMore").addEventListener("click", histMore);
@@ -910,6 +919,59 @@ function bgDrop() {
   if (T.ws) { const w = T.ws; T.ws = null; w.close(); }
   T.sid = ""; T.list = []; termStatus("", ""); renderTabs();
 }
+// ---- 轨迹侧栏（右侧）：嵌 /trace?embed=1，跟着当前会话走 ----
+// 终端不告诉网页标签对应哪个 Claude 会话，只能拿标题和 /api/trace/live 的会话名对；对不上就让用户选，不猜
+const TR = { on: false, w: 360, rows: [], pid: new Map(), cur: "", busy: false, timer: 0 };
+const TR_KEY = "jarvis-term-trace";
+try { const v = JSON.parse(localStorage.getItem(TR_KEY)) || {}; TR.on = !!v.on; TR.w = v.w || 360; } catch (e) {}
+const trSave = () => { try { localStorage.setItem(TR_KEY, JSON.stringify({ on: TR.on, w: TR.w })); } catch (e) {} };
+const trOpen = () => $("#termPanel").classList.contains("trace");
+function trWidth() {
+  const p = $("#termPanel"), left = p.classList.contains("tree") ? $("#termTree").offsetWidth : 0;
+  $("#termTrace").style.width = Math.max(220, Math.min(TR.w, (p.offsetWidth || 1e4) - left - 280)) + "px";
+}
+function setTrace(on) {
+  if (on && isNarrow()) setTree(false);
+  if (!isNarrow()) { TR.on = on; trSave(); }  // 手机上是临时抽屉，不记住
+  $("#termPanel").classList.toggle("trace", on);
+  $("#termTraceBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  clearInterval(TR.timer);
+  if (on) { trWidth(); trSync(); TR.timer = setInterval(() => { if (T.open && !document.hidden) trSync(); }, 4000); }
+  else { $("#trBody").innerHTML = ""; TR.cur = ""; }
+  setTimeout(() => { if (ED.cm && T.ed) ED.cm.refresh(); }, 0);
+}
+function trMatch(sid) {
+  const name = s => (s.title || "").replace(/^[^\p{L}\p{N}~/]+/u, "").trim(), tabs = T.list.filter(s => s.kind === "claude" && s.alive);
+  const hit = s => { const n = name(s), r = TR.rows.filter(x => x.name === n), same = tabs.filter(t => name(t) === n); return r.length === 1 && same.length === 1 ? r[0] : null; };
+  const me = tabs.find(s => s.sid === sid); if (!me) return null;
+  const got = new Map(tabs.map(s => [s.sid, hit(s) || TR.rows.find(x => x.pid === TR.pid.get(s.sid)) || null]));
+  if (!got.get(sid)) {  // 只剩一个标签和一个会话没配上，那就是它
+    const used = new Set([...got.values()].filter(Boolean).map(x => x.pid)), rest = TR.rows.filter(x => !used.has(x.pid));
+    if (rest.length === 1 && [...got.values()].filter(x => !x).length === 1) got.set(sid, rest[0]);
+  }
+  const r = got.get(sid); if (r) TR.pid.set(sid, r.pid);  // 记 pid：标题变了、/clear 换了会话也还对得上
+  return r;
+}
+function trMsg(key, html) { if (TR.cur !== key) { TR.cur = key; $("#trBody").innerHTML = html; } }
+async function trSync() {
+  if (!trOpen() || TR.busy) return;
+  if (T.home && !T.ed) return trMsg("home", '<div class="tr-msg">切到一个会话，这里会显示它的轨迹</div>');
+  const s = T.list.find(x => x.sid === T.sid);
+  if (!s) return trMsg("none", '<div class="tr-msg">还没有连上会话</div>');
+  if (s.kind === "shell") return trMsg("shell", '<div class="tr-msg">Shell 没有轨迹</div>');
+  TR.busy = true;
+  try { TR.rows = (await fsApi("/api/trace/live")).rows; } catch (e) { TR.busy = false; if (!$("#trBody iframe")) trMsg("err" + e.message, `<div class="tr-msg">读取失败：${esc(e.message)}</div>`); return; }
+  TR.busy = false;
+  if (!trOpen()) return;
+  if (T.sid !== s.sid) return trSync();
+  const r = trMatch(s.sid);
+  if (!r) return trMsg("pick" + s.sid + TR.rows.map(x => x.pid + x.name).join(), `<div class="tr-msg">认不出当前标签是哪个会话，请选一下：</div>${TR.rows.map(x => `<button class="tr-pick" data-pid="${x.pid}">${esc(x.name || x.id.slice(0, 8))}</button>`).join("")}`);
+  $("#trFull").href = "/trace?s=" + r.id;
+  if (TR.cur === "id" + r.id) return;
+  TR.cur = "id" + r.id;
+  const f = $("#trBody iframe"), show = f && f.contentWindow && f.contentWindow.traceShow;
+  if (show) show(r.id); else $("#trBody").innerHTML = `<iframe title="轨迹" src="/trace?embed=1&s=${r.id}"></iframe>`;
+}
 // ---- 目录树 ----
 const TT = { on: false, root: JARVIS_REL, hidden: false, open: new Set(), dirs: new Map(), sel: "", w: 240 };
 const TT_KEY = "jarvis-term-tree";
@@ -921,6 +983,8 @@ function setTree(on) {
   if (!isNarrow()) { TT.on = on; ttSave(); }  // 手机上是临时抽屉，不记住
   $("#termPanel").classList.toggle("tree", on);
   $("#termTreeBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  if (on && isNarrow() && trOpen()) setTrace(false);
+  if (trOpen()) trWidth();
   if (on) ttEnsure();
   setTimeout(() => { if (ED.cm && T.ed) ED.cm.refresh(); }, 0);
 }
@@ -1172,6 +1236,20 @@ function sendToClaude(p, text) {
   const list = $("#ttList");
   $("#termTree").style.width = TT.w + "px";
   if (TT.on && !isNarrow()) { $("#termPanel").classList.add("tree"); $("#termTreeBtn").setAttribute("aria-pressed", "true"); }
+  $("#termTraceBtn").addEventListener("click", () => setTrace(!trOpen()));
+  $("#trHide").addEventListener("click", () => setTrace(false));
+  $("#trBody").addEventListener("click", e => { const b = e.target.closest("[data-pid]"); if (b) { TR.pid.set(T.sid, +b.dataset.pid); trSync(); } });
+  if (CFG.trace && TR.on && !isNarrow()) setTrace(true);
+  new ResizeObserver(() => { if (trOpen() && !isNarrow()) trWidth(); }).observe($("#termPanel"));
+  $("#trRz").addEventListener("pointerdown", e => {
+    e.preventDefault(); const el = e.currentTarget; el.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, w0 = $("#termTrace").offsetWidth;
+    document.body.classList.add("term-resizing");
+    const move = ev => { TR.w = Math.round(Math.max(220, w0 - ev.clientX + x0)); trWidth(); };
+    const up = () => { el.removeEventListener("pointermove", move); document.body.classList.remove("term-resizing"); TR.w = $("#termTrace").offsetWidth; trSave(); if (ED.cm && T.ed) ED.cm.refresh(); };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up, { once: true }); el.addEventListener("pointercancel", up, { once: true });
+  });
   $("#termTreeBtn").addEventListener("click", () => setTree(!$("#termPanel").classList.contains("tree")));
   $("#ttRoot").addEventListener("change", e => { TT.root = e.target.value; TT.sel = ""; ttEnsure(); });
   $("#termTree").addEventListener("click", e => {

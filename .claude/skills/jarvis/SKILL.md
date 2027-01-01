@@ -41,6 +41,7 @@ description: 本项目管理系统的使用手册：数据文件格式、斜杠�
 | `morning.py` | 早报；`--weekly` 周回顾；`--dry-run` 只打印 |
 | `dl.py` | 生成限时下载链接 |
 | `share.py` | 免登录公开分享（独立服务） |
+| `trace.py` / `snapshot.py` | 轨迹页的解析与磁盘快照（见下） |
 | `canvas.py` / `hpc.py` | Canvas / Slurm 只读查询 |
 | `cc_usage.py` / `codex_usage.py` / `tunnel_usage.py` | 终端主页的用量显示 |
 
@@ -48,6 +49,14 @@ description: 本项目管理系统的使用手册：数据文件格式、斜杠�
 `/p/<id>` 显示项目属性、时间线和日志。frontmatter 写了 `results:` 时，读取该目录下的 `jarvis_summary.json`：
 `{"project": "...", "generated": "...", "experiments": [{"title": "...", "status": "done", "summary": "...", "links": [...]}]}`。
 目录里的 HTML/MD/图片/PDF 可从 `/p/<id>/files/<路径>` 打开。HTML 与工作台同源运行，只放自己信任的文件。
+
+## 轨迹页
+`/trace`（需要 `[trace] enabled = true`；`?s=<会话 id>` 直达）把 Claude Code 会话记录按「一条指令 → 读了什么 → 改了什么 → 是否违反规则」排好。只读，不调用模型。
+- 命令行：`trace.py`（最近会话）、`trace.py <id 前缀>`、`trace.py --check-rules`。索引缓存 `logs/trace_index.json` 可随时删；改了解析或判定逻辑要把 `VERSION` 加 1。
+- 读取程度：🟢 读全 / 🟡 部分 / 🔴 只有摘要、被截断或网页不到 10%。只能证明内容给它看过。
+- 「📸 实际变了」来自 `snapshot.py`：`UserPromptSubmit` hook 记开始时间，`Stop` hook 在后台扫描 `[trace] roots`，找出期间变过的文件，和会话记录对比。只存文件名、大小、时间和指纹，放在 `logs/snaps/`；出错看其中的 `error.log`。开启后先跑一次 `snapshot.py scan` 建索引。
+- 规则在 `scripts/trace_rules.toml`，每条带 `CLAUDE.md` 原文 `quote`；会话当时加载的 `CLAUDE.md` 没有这句就不检查。**改 `CLAUDE.md` 后运行 `trace.py --check-rules`**，对不上的规则会静默失效。
+- 网页终端标题栏的 👣 在右侧打开当前会话的轨迹。
 
 ## 常驻服务
 `./install.sh --systemd` 把 `deploy/` 的模板填好路径后装进 `~/.config/systemd/user/`。

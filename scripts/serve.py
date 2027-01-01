@@ -18,6 +18,7 @@
 - /dl/<id>：下载链接（scripts/dl.py 生成，3 天过期）；单个文件直接下载，多个文件/文件夹现场打包成 zip。
   不需要 X-Jarvis 头（链接要能直接点开），id 是随机串。
 - /api/share/*：「分享」视图，管理免登录公开分享链接（见 share.py；链接本身由独立服务 jarvis-share 提供，不经过这里）。
+- /trace：「轨迹」页，每条指令对应的改动、重要操作和规则对照（只读，见 trace.py）；只在 [trace] enabled = true 时提供。
 - /api/term：悬浮终端，WebSocket 连到 PTY 里的 Claude Code CLI（见 term.py），需页面内嵌的 token。
   会话由独立服务 jarvis-term（term_server.py，127.0.0.1:8766）托管，这里只做字节级转发，所以重启工作台不会结束会话。
   终端前端是 scripts/term_widget.{js,css}（/static/ 下提供），由 term_snippet() 注入主页、项目展示页和结果 HTML/MD 页。
@@ -47,7 +48,7 @@ import filemgr  # noqa: E402
 import config  # noqa: E402
 from config import CFG  # noqa: E402
 
-TERM_ON, SHARE_ON = CFG["terminal"]["enabled"], CFG["share"]["enabled"]
+TERM_ON, SHARE_ON, TRACE_ON = (CFG[k]["enabled"] for k in ("terminal", "share", "trace"))
 TERM_PORT = CFG["terminal"]["port"]
 if TERM_ON:
     import term  # noqa: E402
@@ -56,6 +57,8 @@ if TERM_ON:
     import tunnel_usage  # noqa: E402
 if SHARE_ON:
     import share  # noqa: E402
+if TRACE_ON:
+    import trace as trail  # noqa: E402  （scripts/trace.py，不是标准库 trace）
 
 ROOT = Path(__file__).resolve().parent.parent
 EDITABLE = re.compile(r"^(inbox\.md|(projects|daily|weekly)/[A-Za-z0-9][A-Za-z0-9._-]*\.md)$")
@@ -89,7 +92,7 @@ def term_snippet(ctx=""):
     # Claude Code 把会话存在 ~/.claude/projects/<路径，非字母数字换成 ->/
     hist = ".claude/projects/" + re.sub(r"[^A-Za-z0-9]", "-", str(ROOT))
     cfg = json.dumps({"token": term.TOKEN, "ctx": ctx, "home": str(Path.home()), "jarvis": str(ROOT), "hist": hist,
-                      "traffic": CFG["traffic"]["enabled"]}, ensure_ascii=False).replace("</", "<\\/")
+                      "traffic": CFG["traffic"]["enabled"], "trace": TRACE_ON}, ensure_ascii=False).replace("</", "<\\/")
     return (f'<link rel="stylesheet" href="/static/term_widget.css"><script>window.JARVIS_TERM = {cfg};</script>'
             '<script src="/static/term_widget.js"></script>')
 
@@ -455,7 +458,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if host not in ALLOWED_HOSTS:
             self.send_error(403, "Host not allowed", "Add this host to [web] allowed_hosts in config.toml")
             return False
-        if not TERM_ON and urlparse(self.path).path.startswith(TERM_PATHS):
+        path = urlparse(self.path).path
+        if (not TERM_ON and path.startswith(TERM_PATHS)) or (not TRACE_ON and path.startswith(("/trace", "/api/trace/"))):
             self.send_error(404)
             return False
         return True
@@ -495,6 +499,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif url.path in filemgr.GETS:
             if self.api_guard():
                 self.fs_reply(filemgr.GETS[url.path], {k: v[0] for k, v in parse_qs(url.query).items()})
+        elif url.path == "/trace":
+            page = (Path(__file__).resolve().parent / "trace_template.html").read_text(encoding="utf-8")
+            page = page if "embed" in parse_qs(url.query) else with_term(page)  # 嵌在终端右侧栏里时不再套一层终端
+            self.send_body(page.encode("utf-8"), "text/html; charset=utf-8")
+        elif url.path.startswith("/api/trace/"):
+            if self.api_guard():
+                self.trace_api(url.path[11:], {k: v[0] for k, v in parse_qs(url.query).items()})
         elif url.path == "/api/cc-usage":
             if self.api_guard():
                 self.send_json(200, cc_usage.get())
@@ -519,6 +530,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.send_json(400, {"error": str(e)})
         else:
             self.send_error(404)
+
+    def trace_api(self, what, q):
+        try:
+            if what == "list":
+                self.send_json(200, trail.listing(min(int(q.get("limit", 40)), 1000)))
+            elif what == "session":
+                self.send_json(200, trail.session(q.get("id", "")))
+            elif what == "live":
+                self.send_json(200, {"rows": trail.live_terms()})
+            elif what == "step":
+                self.send_json(200, trail.step(q.get("id", ""), q.get("step", "")))
+            else:
+                self.send_error(404)
+        except (ValueError, OSError) as e:
+            self.send_json(400, {"error": str(e)})
 
     def term_proxy(self):
         """把 /api/term 的 WebSocket 原样转发给 jarvis-term（term_server.py），两个方向各一个线程搬字节。"""

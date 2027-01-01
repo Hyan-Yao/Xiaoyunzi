@@ -452,6 +452,7 @@ function renderSide() {
     ${grp("等待审稿 / 他人", P.filter(p => !p.pinned && p.status === "waiting"))}
     ${grp("暂停", P.filter(p => !p.pinned && p.status === "paused"))}
     ${LIVE ? `<button class="nav-item" data-new style="margin-top:8px"><span class="ic">＋</span>新建项目</button>` : ""}
+    ${LIVE && APP.trace ? `<a class="nav-item" href="/trace" style="text-decoration:none"><span class="ic">👣</span>轨迹</a>` : ""}
     ${LIVE && VSCODE_URL ? `<a class="nav-item" href="${esc(VSCODE_URL)}" target="_blank" rel="noopener" style="text-decoration:none" title="完整的 VS Code（浏览器版，经 VS Code 隧道连到这台机器，用 GitHub 登录）"><span class="ic">⧉</span>VS Code ↗</a>` : ""}
     <div class="side-foot">${LIVE ? `<span class="live-dot"></span>实时模式 · 编辑即保存（自动 git commit）<br>数据刷新于 ${esc(DATA.generated)}`
       : `离线快照 · 生成于 ${esc(DATA.generated)}<br>重新生成：<code>python3 scripts/dashboard.py</code>`}</div>`;
